@@ -77,7 +77,7 @@ LISTA DE CARTI (56 in total)
 IMPARTIREA
 
 - Server: logica de joc | pachetul si amestecarea, mainile jucatorilor, efectul fiecarei carti, Nope, Defuse, tura si Attack, conditia de castig (Robert)
-- Server: retea si concurenta | socket, accept, lobby, perechi de jucatori, mai multe meciuri in paralel, nume jucatori, meci nou cu aceiasi jucatori, deconectari (Theodor)
-- Client + GUI ncurses | conectarea la server, partea de client din protocol, afisarea tablei, citirea comenzilor, mesaje si starea de asteptare (Madalin)
+- Server: retea si concurenta | socket, accept, lobby, perechi de jucatori, mai multe meciuri in paralel, nume jucatori, meci nou cu aceiasi jucatori, deconectari (Madalin)
+- Client + GUI ncurses | conectarea la server, partea de client din protocol, afisarea tablei, citirea comenzilor, mesaje si starea de asteptare (Theodor)
 
 Impreuna facem protocolul de mesaje, testarea cap-coada si documentatia.
