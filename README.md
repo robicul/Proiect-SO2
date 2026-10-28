@@ -22,6 +22,7 @@ Client
 - Citeste comenzile jucatorului si le trimite serverului. Nu verifica regulile si nu are logica de joc.
 
 Protocol
+
 Mesaje text, cate unul pe linie. Prima varianta, pe care o putem modifica in timpul implementarii: NAME, START, STATE, YOUR_TURN, PLAY, DRAW, NOPE, RESULT, GAME_OVER, REMATCH.
 
 
@@ -62,21 +63,21 @@ Combinatii speciale
 
 LISTA DE CARTI (56 in total)
 
-Exploding Kitten - 4
-Defuse - 6
-Attack (2 ture) - 4
-Skip - 4
-Favor - 4
-Shuffle - 4
-See the Future (primele 3 carti) - 5
-Nope - 5
-Cat cards: Tacocat, Cattermelon, Potato, Beard, Rainbow (4 din fiecare) - 20
+- Exploding Kitten - 4
+- Defuse - 6 (Anuleaza explozia. Jucatorul pune Exploding Kitten inapoi in pachet, in secret, oriunde vrea)
+- Attack (2 ture) - 4 (Nu tragi carte, iar adversarul face 2 ture la rand)
+- Skip - 4 (Inchei tura fara sa tragi)
+- Favor - 4 (Adversarul iti da o carte la alegerea lui)
+- Shuffle - 4 (Amesteca pachetul)
+- See the Future (primele 3 carti) - 5 (Te uiti la primele 3 carti din pachet, fara sa le schimbi)
+- Nope - 5 (Anuleaza orice carte, in afara de Exploding Kitten si Defuse. Se poate juca oricand si poate fi anulat cu alt Nope)
+- Cat cards: Tacocat, Cattermelon, Potato, Beard, Rainbow (4 din fiecare) - 20 (Doar in combinatii: doua cu acelasi titlu fura o carte la intamplare, trei cu acelasi titlu fura o carte numita)
 
 
 IMPARTIREA
 
-Server: logica de joc | pachetul si amestecarea, mainile jucatorilor, efectul fiecarei carti, Nope, Defuse, tura si Attack, conditia de castig (Robert)
-Server: retea si concurenta | socket, accept, lobby, perechi de jucatori, mai multe meciuri in paralel, nume jucatori, meci nou cu aceiasi jucatori, deconectari (Theodor)
-Client + GUI ncurses | conectarea la server, partea de client din protocol, afisarea tablei, citirea comenzilor, mesaje si starea de asteptare (Madalin)
+- Server: logica de joc | pachetul si amestecarea, mainile jucatorilor, efectul fiecarei carti, Nope, Defuse, tura si Attack, conditia de castig (Robert)
+- Server: retea si concurenta | socket, accept, lobby, perechi de jucatori, mai multe meciuri in paralel, nume jucatori, meci nou cu aceiasi jucatori, deconectari (Theodor)
+- Client + GUI ncurses | conectarea la server, partea de client din protocol, afisarea tablei, citirea comenzilor, mesaje si starea de asteptare (Madalin)
 
 Impreuna facem protocolul de mesaje, testarea cap-coada si documentatia.
