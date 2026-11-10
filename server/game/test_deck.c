@@ -7,7 +7,7 @@ int main(void)
 {
     unsigned int seed = (unsigned int)time(NULL) ^ (unsigned int)getpid();
     Teanc deck;
-    Teanc hands[2];
+    Teanc hands[NUM_PLAYERS];
 
     /* Test 1: pachetul complet */
     deck_fill_full(&deck);
@@ -38,7 +38,7 @@ int main(void)
     }
 
     /* Test 4: pregatirea pentru 2 jucatori */
-    deck_prepare(&deck, hands, 2, &seed);
+    deck_prepare(&deck, hands, &seed);
     printf("\nTEST 4: pregatire pentru 2 jucatori\n");
     printf("  pachet: %d carti (trebuie 35)\n", deck.size);
     printf("  Exploding Kitten in pachet: %d (trebuie 1)\n",
