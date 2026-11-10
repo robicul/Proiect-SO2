@@ -3,11 +3,11 @@
 
 #include "teanc.h"
 
-#define MIN_PLAYERS 2
-#define MAX_PLAYERS 5
-#define START_HAND  7
+#define NUM_PLAYERS  2
+#define START_HAND   7
+#define DEFUSE_BACK  2
 
 void deck_fill_full(Teanc *deck);
-int  deck_prepare(Teanc *deck, Teanc hands[], int nplayers, unsigned int *seed);
+void deck_prepare(Teanc *deck, Teanc hands[NUM_PLAYERS], unsigned int *seed);
 
 #endif
