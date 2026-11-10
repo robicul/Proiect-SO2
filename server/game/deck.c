@@ -10,47 +10,38 @@ void deck_fill_full(Teanc *deck)
     }
 }
 
-int deck_prepare(Teanc *deck, Teanc hands[], int nplayers, unsigned int *seed)
+void deck_prepare(Teanc *deck, Teanc hands[NUM_PLAYERS], unsigned int *seed)
 {
-    if (nplayers < MIN_PLAYERS || nplayers > MAX_PLAYERS)
-        return -1;
-
     /* 1. pachetul complet */
     deck_fill_full(deck);
 
     /* 2. scoatem toate Exploding Kitten si toate Defuse */
-    int kittens = 0, defuses = 0;
     while (teanc_remove_type(deck, CARD_EXPLODING_KITTEN) == 0)
-        kittens++;
+        ;
     while (teanc_remove_type(deck, CARD_DEFUSE) == 0)
-        defuses++;
+        ;
 
     /* 3. fiecare jucator primeste cate un Defuse */
-    for (int i = 0; i < nplayers; i++) {
+    for (int i = 0; i < NUM_PLAYERS; i++) {
         teanc_init(&hands[i]);
         teanc_push(&hands[i], CARD_DEFUSE);
-        defuses--;
     }
 
-    /* 4. la 2-3 jucatori se pun inapoi doar 2 Defuse, altfel toate ramase */
-    int back = (nplayers <= 3) ? 2 : defuses;
-    for (int i = 0; i < back; i++)
+    /* 4. la 2 jucatori se pun inapoi doar 2 Defuse */
+    for (int i = 0; i < DEFUSE_BACK; i++)
         teanc_push(deck, CARD_DEFUSE);
 
     /* 5. amestecam si impartim cate 7 carti */
     teanc_shuffle(deck, seed);
     for (int k = 0; k < START_HAND; k++) {
-        for (int i = 0; i < nplayers; i++) {
+        for (int i = 0; i < NUM_PLAYERS; i++) {
             CardType c;
             teanc_pop(deck, &c);
             teanc_push(&hands[i], c);
         }
     }
 
-    /* 6. adaugam nplayers - 1 Exploding Kitten si amestecam din nou */
-    for (int i = 0; i < nplayers - 1 && i < kittens; i++)
-        teanc_push(deck, CARD_EXPLODING_KITTEN);
+    /* 6. adaugam un singur Exploding Kitten (jucatori - 1) si amestecam din nou */
+    teanc_push(deck, CARD_EXPLODING_KITTEN);
     teanc_shuffle(deck, seed);
-
-    return 0;
 }
