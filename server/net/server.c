@@ -29,7 +29,6 @@ Player *waiting_player = NULL;
 int match_id = 1;
 
 
-/* Citeste un mesaj pana la caracterul '\n' */
 int read_line(int fd, char *buffer, int size)
 {
     int i = 0;
@@ -56,7 +55,6 @@ int read_line(int fd, char *buffer, int size)
 }
 
 
-/* Trimite un mesaj */
 void send_message(int fd, char *message)
 {
     char buffer[MAX_MSG + 2];
@@ -67,7 +65,6 @@ void send_message(int fd, char *message)
 }
 
 
-/* Jucatorul 0 e p1, jucatorul 1 e p2 */
 Player *get_player(Match *match, int index)
 {
     if (index == 0)
@@ -76,7 +73,6 @@ Player *get_player(Match *match, int index)
 }
 
 
-/* Trimite acelasi mesaj la amandoi */
 void send_both(Match *match, char *message)
 {
     send_message(match->p1.fd, message);
@@ -84,7 +80,6 @@ void send_both(Match *match, char *message)
 }
 
 
-/* In log apare "Jucatorul 1" sau "Jucatorul 2", punem numele in loc */
 void put_names(Match *match, char *log, char *out, int size)
 {
     int len = 0;
@@ -105,7 +100,6 @@ void put_names(Match *match, char *log, char *out, int size)
 }
 
 
-/* Cine trebuie sa raspunda acum, in functie de faza jocului */
 int who_acts(GameState *game)
 {
     if (game->phase == PHASE_WAIT_NOPE)
@@ -118,7 +112,6 @@ int who_acts(GameState *game)
 }
 
 
-/* Transforma comanda primita in apelul functiei din game.c */
 int do_command(GameState *game, int player, char *message)
 {
     char cmd[32] = "", a[32] = "", b[32] = "", c[32] = "";
@@ -147,7 +140,6 @@ int do_command(GameState *game, int player, char *message)
         return game_give_favor(game, player, card);
 
     if (strcmp(cmd, "COMBO") == 0) {
-        /* COMBO TACOCAT 2  sau  COMBO TACOCAT 3 DEFUSE */
         int named = card;
 
         if (c[0] != '\0')
@@ -166,7 +158,6 @@ int do_command(GameState *game, int player, char *message)
 }
 
 
-/* Trimite fiecarui jucator starea jocului si mana lui */
 void send_state(Match *match, GameState *game)
 {
     char message[MAX_MSG];
@@ -181,7 +172,6 @@ void send_state(Match *match, GameState *game)
                  game->hands[1 - i].size);
         send_message(player->fd, message);
 
-        /* Mana o vede doar el */
         int len = snprintf(message, sizeof(message), "HAND");
         for (int k = 0; k < game->hands[i].size; k++)
             len += snprintf(message + len, sizeof(message) - len, " %s",
@@ -189,7 +179,6 @@ void send_state(Match *match, GameState *game)
         send_message(player->fd, message);
     }
 
-    /* Intrebarile merg doar la cine trebuie sa raspunda, celalalt asteapta */
     if (game->phase == PHASE_WAIT_NOPE) {
         snprintf(message, sizeof(message), "NOPE? %s", card_code(game->buffer[0].card));
         send_message(get_player(match, game->nope_asked)->fd, message);
@@ -208,7 +197,6 @@ void send_state(Match *match, GameState *game)
         send_message(get_player(match, 1 - game->current)->fd, "WAITING adversarul pune Kitten-ul inapoi");
     }
 
-    /* See the future doar la cel care a jucat-o */
     if (game->future_player >= 0) {
         int len = snprintf(message, sizeof(message), "FUTURE");
         for (int k = 0; k < game->future_count; k++)
@@ -219,7 +207,6 @@ void send_state(Match *match, GameState *game)
 }
 
 
-/* Thread-ul care gestioneaza un meci */
 void *match_thread(void *arg)
 {
     Match *match = (Match *)arg;
@@ -247,7 +234,6 @@ void *match_thread(void *arg)
 
     while (game.phase != PHASE_OVER) {
 
-        /* Citim doar de la jucatorul care trebuie sa raspunda */
         int index = who_acts(&game);
         Player *active = get_player(match, index);
         Player *opponent = get_player(match, 1 - index);
@@ -262,14 +248,12 @@ void *match_thread(void *arg)
 
         printf("Meciul %d: %s -> %s\n", match->id, active->name, message);
 
-        /* Mutare gresita, ii spunem doar lui de ce */
         if (do_command(&game, index, message) < 0) {
             snprintf(text, sizeof(text), "ERROR %s", game.log);
             send_message(active->fd, text);
             continue;
         }
 
-        /* Mutare buna, o vad amandoi */
         put_names(match, game.log, text, sizeof(text));
         snprintf(message, sizeof(message), "LOG %s", text);
         send_both(match, message);
@@ -292,7 +276,6 @@ void *match_thread(void *arg)
 }
 
 
-/* Programul principal */
 int main()
 {
     int server_fd;
@@ -302,10 +285,8 @@ int main()
 
     pthread_t thread;
 
-    /* Serverul nu se opreste daca un client iese brusc */
     signal(SIGPIPE, SIG_IGN);
 
-    /* Cream socket-ul serverului */
     server_fd = socket(AF_INET, SOCK_STREAM, 0);
 
     if (server_fd < 0) {
@@ -313,18 +294,15 @@ int main()
         return 1;
     }
 
-    /* Putem reporni serverul imediat pe acelasi port */
     int opt = 1;
     setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 
-    /* Pregatim adresa serverului */
     memset(&server_addr, 0, sizeof(server_addr));
 
     server_addr.sin_family = AF_INET;
     server_addr.sin_port = htons(PORT);
     server_addr.sin_addr.s_addr = INADDR_ANY;
 
-    /* Asociem socket-ul cu adresa */
     if (bind(server_fd,
              (struct sockaddr *)&server_addr,
              sizeof(server_addr)) < 0) {
@@ -334,7 +312,6 @@ int main()
         return 1;
     }
 
-    /* Serverul incepe sa asculte conexiuni */
     if (listen(server_fd, 10) < 0) {
         printf("Eroare la listen!\n");
         close(server_fd);
@@ -345,7 +322,6 @@ int main()
 
     while (1) {
 
-        /* Asteptam un client */
         client_fd = accept(server_fd, NULL, NULL);
 
         if (client_fd < 0) {
@@ -353,7 +329,6 @@ int main()
             continue;
         }
 
-        /* Alocam memorie pentru jucator */
         Player *player = malloc(sizeof(Player));
 
         if (player == NULL) {
@@ -363,7 +338,6 @@ int main()
 
         player->fd = client_fd;
 
-        /* Primim numele jucatorului */
         char message[MAX_MSG];
 
         int n = read_line(client_fd, message, MAX_MSG);
@@ -386,7 +360,6 @@ int main()
 
         printf("Jucator conectat: %s\n", player->name);
 
-        /* Daca nu avem un jucator in asteptare */
         if (waiting_player == NULL) {
 
             waiting_player = player;
@@ -396,7 +369,6 @@ int main()
             printf("%s asteapta un adversar.\n", player->name);
         }
 
-        /* Daca avem deja un jucator, formam un meci */
         else {
 
             Match *match = malloc(sizeof(Match));
@@ -418,7 +390,6 @@ int main()
 
             waiting_player = NULL;
 
-            /* Cream thread-ul pentru meci */
             if (pthread_create(&thread, NULL, match_thread, match) != 0) {
 
                 printf("Eroare la crearea thread-ului!\n");
@@ -430,7 +401,6 @@ int main()
                 continue;
             }
 
-            /* Thread-ul va fi detached */
             pthread_detach(thread);
         }
     }
