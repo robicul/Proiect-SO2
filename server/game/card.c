@@ -1,7 +1,7 @@
 #include <string.h>
 #include "card.h"
 
-static const CardInfo CARDS[CARD_TYPE_COUNT] = {
+const CardInfo CARDS[CARD_TYPE_COUNT] = {
     [CARD_EXPLODING_KITTEN] = { "Exploding Kitten", "EXPLODING_KITTEN", 4, 0 },
     [CARD_DEFUSE]           = { "Defuse",           "DEFUSE",           6, 0 },
     [CARD_ATTACK]           = { "Attack",           "ATTACK",           4, 0 },
