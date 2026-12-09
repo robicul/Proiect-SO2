@@ -3,9 +3,9 @@
 #include <unistd.h>
 #include "deck.h"
 
-static int errors = 0;
+int errors = 0;
 
-static void check(const char *what, int got, int expected)
+void check(const char *what, int got, int expected)
 {
     if (got == expected) {
         printf("  [OK]     %s: %d\n", what, got);
