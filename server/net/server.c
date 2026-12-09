@@ -28,7 +28,6 @@ typedef struct {
 Player *waiting_player = NULL;
 int match_id = 1;
 
-
 int read_line(int fd, char *buffer, int size)
 {
     int i = 0;
@@ -54,7 +53,6 @@ int read_line(int fd, char *buffer, int size)
     return i;
 }
 
-
 void send_message(int fd, char *message)
 {
     char buffer[MAX_MSG + 2];
@@ -64,7 +62,6 @@ void send_message(int fd, char *message)
     write(fd, buffer, strlen(buffer));
 }
 
-
 Player *get_player(Match *match, int index)
 {
     if (index == 0)
@@ -72,13 +69,11 @@ Player *get_player(Match *match, int index)
     return &match->p2;
 }
 
-
 void send_both(Match *match, char *message)
 {
     send_message(match->p1.fd, message);
     send_message(match->p2.fd, message);
 }
-
 
 void put_names(Match *match, char *log, char *out, int size)
 {
@@ -99,7 +94,6 @@ void put_names(Match *match, char *log, char *out, int size)
     out[len] = '\0';
 }
 
-
 int who_acts(GameState *game)
 {
     if (game->phase == PHASE_WAIT_NOPE)
@@ -110,7 +104,6 @@ int who_acts(GameState *game)
 
     return game->current;
 }
-
 
 int do_command(GameState *game, int player, char *message)
 {
@@ -156,7 +149,6 @@ int do_command(GameState *game, int player, char *message)
     snprintf(game->log, LOG_MAX, "Comanda necunoscuta");
     return -1;
 }
-
 
 void send_state(Match *match, GameState *game)
 {
@@ -205,7 +197,6 @@ void send_state(Match *match, GameState *game)
         game->future_player = -1;
     }
 }
-
 
 void *match_thread(void *arg)
 {
@@ -257,6 +248,13 @@ void *match_thread(void *arg)
         put_names(match, game.log, text, sizeof(text));
         snprintf(message, sizeof(message), "LOG %s", text);
         send_both(match, message);
+
+        if (game.discard.size > 0) {
+            snprintf(message, sizeof(message), "LAST %s",
+                     card_code(game.discard.cards[game.discard.size - 1]));
+            send_both(match, message);
+        }
+
         send_state(match, &game);
 
         if (game.phase == PHASE_OVER) {
@@ -274,7 +272,6 @@ void *match_thread(void *arg)
 
     return NULL;
 }
-
 
 int main()
 {
